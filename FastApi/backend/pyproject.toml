@@ -9,6 +9,9 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.168.0",
+    "ipykernel>=7.4.0",
+    "psycopg[binary]>=3.3.10",
+    "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn>=0.56.0",
 ]
 

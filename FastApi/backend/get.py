@@ -70,7 +70,7 @@ async def products_all(id:int):
         return products[id]
     if id is 1:
         return products[id]
-
+    
     return f"not found such {id} product"
 
 if __name__ =="__main__":
