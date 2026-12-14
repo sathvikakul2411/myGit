@@ -1,0 +1,226 @@
+1. What is FastAPI?
+
+>>FastAPI is a modern, high-performance Python web framework used to build APIs. It is built on top of Starlette and uses Pydantic for data validation and serialization.
+
+It helps developers build REST APIs quickly with automatic data validation, documentation, and asynchronous programming support.
+
+Main features:
+1. High performance – supports asynchronous programming.
+2. Automatic documentation – generates Swagger UI and ReDoc.
+3. Data validation – uses Pydantic models.
+4. Type hints – uses Python type annotations.
+5. Dependency injection – supports reusable dependencies.
+6. Security – supports OAuth2, JWT-based authentication patterns, and other security mechanisms.
+
+Example:
+    from fastapi import FastAPI
+    app = FastAPI()
+    @app.get("/")
+    def home():
+        return {"message": "Welcome to FastAPI"}
+
+
+
+2. What are HTTP methods in FastAPI?
+HTTP methods define what operation the client wants to perform on the server.
+Method	Purpose	                  Example
+
+GET	    Retrieve data	          Get products
+POST 	Create data	              Add product
+PUT	    Replace existing data	  Update product
+PATCH	Partially update data     Update product price
+DELETE	Delete data	              Remove product
+
+Example:
+
+@app.get("/products")
+def get_products():
+    return {"message": "Products retrieved"}
+
+@app.post("/products")
+def create_product():
+    return {"message": "Product created"}
+
+@app.put("/products/{id}")
+def update_product(id: int):
+    return {"message": f"Product {id} updated"}
+
+@app.delete("/products/{id}")
+def delete_product(id: int):
+    return {"message": f"Product {id} deleted"}
+
+
+4. What is an endpoint in FastAPI?
+An endpoint is a URL and HTTP method combination through which a client communicates with the backend.
+
+
+
+5. What is Uvicorn?
+Uvicorn is an ASGI server used to run FastAPI applications.
+
+ASGI stands for Asynchronous Server Gateway Interface.
+
+It allows asynchronous Python web applications to handle requests.
+
+Command:
+            uvicorn main:app --reload
+
+
+
+6. What is the difference between WSGI and ASGI?
+         WSGI	                                             ASGI
+Web Server Gateway Interface	        Asynchronous Server Gateway Interface
+Traditionally synchronous	            Supports synchronous and asynchronous applications
+Does not natively support WebSockets	Supports WebSockets
+Used by traditional Flask deployments	Used by FastAPI
+
+
+
+7. What is automatic API documentation?
+>>FastAPI automatically generates API documentation using OpenAPI.
+
+Two important URLs:
+- Swagger UI: http://127.0.0.1:8000/docs
+- ReDoc: http://127.0.0.1:8000/redoc
+You can test GET, POST, PUT, and DELETE endpoints directly through Swagger UI.
+
+
+8. What is Pydantic, and why is it used in FastAPI?
+>>Pydantic is a Python library used for data validation, parsing, and serialization.
+
+FastAPI uses Pydantic models to validate incoming request data.
+
+>>For example, suppose a student registration API requires:
+- Student name – string
+- Student ID – integer
+- Course name – string
+- Duration – integer
+- Paid status – Boolean
+
+
+9. What is the difference between Request Body, Path Parameters, and Query Parameters?
+>>This is a very common interview question.
+Type	Location	           Common use
+
+Path	URL path	          Identify a resource
+Query	URL query string	  Filtering and searching
+Body	Request body	      Create or update data
+
+    A. Path parameters
+    Values passed directly inside the URL.
+
+    B. Query parameters
+    Values passed after ? in the URL.
+
+    C. Request body    
+    Data sent inside the HTTP request body, usually in JSON format.
+
+
+
+11. What is response_model in FastAPI?
+>>response_model defines the structure of the response returned by an API.
+>>It validates and serializes the output and can filter out fields that are not included in the response schema.
+
+Example:
+
+            class StudentResponse(BaseModel):
+                name: str
+                course: str
+
+            @app.get("/student", response_model=StudentResponse)
+            def get_student():
+                return {
+                    "name": "Sathvik",
+                    "course": "AI Engineering",
+                    "password": "secret123"
+                }
+
+
+12. What are optional fields in Pydantic?
+>>Optional fields are fields that are allowed to contain None.
+
+Example:
+
+from pydantic import BaseModel
+
+        class Student(BaseModel):
+            name: str
+            age: int | None = None
+
+>>Important interview point: In modern Python, str | None is a nullable type. 
+A field is not automatically optional unless it has a default value.
+
+
+13. What is Field() in Pydantic?
+>>Field() allows us to define additional validation rules and metadata.
+
+Example:
+            from pydantic import BaseModel, Field
+
+            class Product(BaseModel):
+                name: str = Field(min_length=3)
+                price: float = Field(gt=0)
+                quantity: int = Field(ge=1)
+
+
+
+14. What is the difference between model_dump() and model_validate()?
+>>These are Pydantic v2 methods.
+--------model_dump(): Converts a Pydantic model into a Python dictionary.
+--------model_validate(): Validates input data and creates a Pydantic model.
+
+Example:
+            from datetime import datetime
+            from pydantic import BaseModel
+
+            class User(BaseModel):
+                id: int
+                username: str
+                password_hash: str
+                joined_at: datetime
+
+            # 1. Validate raw dictionary into a typed User object
+            raw_data = {
+                "id": "101",  # Coerced to int 101
+                "username": "alex",
+                "password_hash": "secret123",
+                "joined_at": "2026-12-13T12:00:00",  # Coerced to datetime
+            }
+            user = User.model_validate(raw_data)
+
+            # 2. Dump back to a clean, JSON-safe dictionary without sensitive fields
+            safe_payload = user.model_dump(mode="json", exclude={"password_hash"})
+            # Output: {'id': 101, 'username': 'alex', 'joined_at': '2026-12-13T12:00:00'}
+
+
+
+15. What is async and await in FastAPI?
+
+>>This is one of the most important interview questions, especially for AI backend development.
+*Python supports asynchronous programming using async and await.
+>>Why do we need asynchronous programming?
+*Imagine your FastAPI application receives 100 requests. Each request calls an external LLM API, and the LLM takes a few seconds to respond.
+If the application waits for one request without allowing other work to proceed, resources can be wasted.
+Asynchronous programming allows the application to perform other tasks while waiting for I/O operations
+
+
+16. What is Dependency Injection in FastAPI?
+>>Dependency Injection (DI) is a mechanism through which FastAPI provides the resources or functions required by an endpoint.
+For example, suppose multiple endpoints need database access.
+Instead of writing database connection logic inside every endpoint, we create one reusable dependency.
+
+Where do we use dependency injection?
+- Database connections.
+- Authentication.
+- Authorization.
+- Reusable business logic.
+- API configuration.
+- User information.
+Interview follow-up: What is the advantage of DI?
+
+It improves code reusability, reduces duplication, and makes testing easier.
+
+Modern FastAPI code commonly uses Annotated with Depends().
+
+
+
